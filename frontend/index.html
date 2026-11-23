@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XAI Chest X-Ray Clinical Decision Support System</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo-area">
+      <div class="logo-icon">AI</div>
+      <div class="title-group">
+        <h1>XAI Chest X-Ray Clinical Decision Support System</h1>
+        <p>PhD Research Prototype — Experiment 2 (ResNet50 + Grad-CAM)</p>
+      </div>
+    </div>
+    <div class="badge-status" id="backendStatus">
+      <span class="status-dot"></span>
+      Backend Ready
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+
+    <!-- Left Sidebar: Controls & Upload -->
+    <section class="sidebar flex flex-col gap-4">
+      
+      <!-- Upload Card -->
+      <div class="card">
+        <div class="card-title">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Chest X-Ray Input
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <svg class="dropzone-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          <div>
+            <p style="font-weight: 600; font-size: 0.9rem;">Drag & Drop Chest X-Ray image</p>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Supports PNG, JPG, JPEG</p>
+          </div>
+          <input type="file" id="fileInput" accept="image/*" style="display: none;">
+        </div>
+
+        <div id="imagePreviewContainer" style="display: none; text-align: center;">
+          <img id="imagePreview" style="max-height: 180px; border-radius: 8px; border: 1px solid var(--border-color);" alt="X-Ray Preview">
+          <p id="imageFileName" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;"></p>
+        </div>
+
+        <button class="btn-primary" id="analyzeBtn" disabled>Analyze X-Ray Image</button>
+      </div>
+
+      <!-- Research Dataset Stats Card -->
+      <div class="card">
+        <div class="card-title">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Dataset & Model Specs
+        </div>
+        <div style="font-size: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; color: var(--text-muted);">
+          <div style="display: flex; justify-content: space-between;">
+            <span>Dataset:</span> <strong style="color: var(--text-main);">NIH ChestX-ray14</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Records / Patients:</span> <strong style="color: var(--text-main);">112,010 / 30,784</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Patient Leakage:</span> <strong style="color: #34d399;">0 Overlap (Verified)</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Model Backbone:</span> <strong style="color: var(--accent-cyan);">ResNet50 (Transfer)</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Multi-Label Classes:</span> <strong style="color: var(--text-main);">14 Diseases</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Target Layer (XAI):</span> <strong style="color: var(--accent-indigo);">layer4 (Grad-CAM)</strong>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Workspace: Results, XAI & Findings -->
+    <section class="workspace flex flex-col gap-4">
+
+      <!-- Analysis Results Container -->
+      <div id="resultsWrapper" style="display: none; display: flex; flex-direction: column; gap: 1.5rem;">
+
+        <!-- Primary Finding Banner -->
+        <div class="card" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(99, 102, 241, 0.1)); border-color: rgba(6, 182, 212, 0.3);">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-cyan); font-weight: 700;">Primary Model Finding</p>
+              <h2 id="primaryFindingName" style="font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-top: 0.2rem;">Pneumonia</h2>
+            </div>
+            <div style="text-align: right;">
+              <p id="primaryFindingProb" style="font-size: 2.2rem; font-weight: 900; color: var(--accent-cyan);">87.3%</p>
+              <p id="primaryFindingSupport" style="font-size: 0.8rem; color: #34d399; font-weight: 600;">High model support</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explainability Workspace -->
+        <div class="card">
+          <div class="card-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Explainable AI Visual Attribution (Grad-CAM)
+          </div>
+
+          <!-- Controls Bar -->
+          <div class="controls-bar">
+            <div class="selector-group">
+              <label for="targetClassSelect" style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Target Finding:</label>
+              <select id="targetClassSelect" class="select-input">
+                <!-- Dynamically populated -->
+              </select>
+            </div>
+
+            <div class="btn-group">
+              <button class="btn-tab" id="tabOriginal">Original</button>
+              <button class="btn-tab" id="tabHeatmap">Heatmap</button>
+              <button class="btn-tab active" id="tabOverlay">Overlay</button>
+            </div>
+
+            <div class="selector-group">
+              <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Opacity:</label>
+              <input type="range" id="opacitySlider" min="0" max="100" value="50" style="width: 100px; accent-color: var(--accent-cyan);">
+              <span id="opacityVal" style="font-size: 0.8rem; font-weight: 600;">50%</span>
+            </div>
+          </div>
+
+          <!-- Viewer -->
+          <div class="viewer-container">
+            <img id="xaiDisplayImg" class="viewer-img" alt="XAI Visualization">
+          </div>
+
+          <!-- Attribution Description -->
+          <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--accent-cyan);">
+            <p style="font-size: 0.85rem; font-weight: 600; color: var(--accent-cyan); margin-bottom: 0.25rem;">Model Explanation</p>
+            <p id="explanationText" style="font-size: 0.85rem; color: var(--text-muted);"></p>
+          </div>
+        </div>
+
+        <!-- All 14 Findings Table -->
+        <div class="card">
+          <div class="card-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            All 14 Multi-Label Model Predictions
+          </div>
+          <div class="findings-list" id="findingsList">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer-box">
+          <svg class="disclaimer-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <div>
+            <strong style="font-weight: 700;">Clinical Decision Support Disclaimer</strong>
+            <p style="margin-top: 0.2rem;" id="disclaimerText">
+              This output is generated by an AI clinical decision-support research prototype and is not a medical diagnosis. A qualified healthcare professional must review the image and clinical context.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Placeholder before upload -->
+      <div id="placeholderWrapper" class="card" style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
+        <svg style="width: 64px; height: 64px; margin: 0 auto 1rem; color: var(--border-color);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <h3 style="font-weight: 700; color: var(--text-main);">No Chest X-Ray Loaded</h3>
+        <p style="font-size: 0.85rem; max-width: 400px; margin: 0.5rem auto 0;">Upload a chest X-ray image from the left panel to execute multi-label classification and class-specific Grad-CAM explainability analysis.</p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    PhD Research Prototype — Department of Computer Science & Health Informatics | Experiment 2 Clinical Decision Support System
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

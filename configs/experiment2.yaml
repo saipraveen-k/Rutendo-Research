@@ -1,0 +1,40 @@
+experiment_id: EXP2_RESNET50_001
+
+dataset:
+  metadata_path: experiment2_dataset/Experiment2_metadata_112010.csv
+  split_path: 01_Splits/Experiment2_image_level_split.csv
+  image_root: images
+  manifest_path: data/manifests/experiment2_manifest.json
+  class_weights_path: results/class_weights.json
+
+model:
+  name: resnet50
+  pretrained: true
+  num_classes: 14
+  dropout: 0.2
+
+training:
+  epochs: 10
+  batch_size: 32
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  optimizer: adamw
+  scheduler: reduce_lr_on_plateau
+  mixed_precision: true
+  early_stopping_patience: 3
+
+image:
+  size: 224
+
+loss:
+  name: weighted_bce
+
+xai:
+  method: gradcam
+  target_layer: layer4
+
+inference:
+  threshold_file: results/thresholds.json
+
+reproducibility:
+  seed: 42

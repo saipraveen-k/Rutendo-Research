@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pydantic
+pillow
+opencv-python
+PyYAML
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+psutil
+requests
