@@ -9,12 +9,16 @@ treatment decisions.
 The NIH ChestX-ray14 images are not included in this repository. Obtain them
 directly from the dataset provider and follow its terms. Extract the PNG files
 into an `images/` directory at the repository root, preserving their filenames.
-The curated metadata and patient-level splits used by this experiment are
-included.
+The curated metadata, the patient-level splits and the trained model are not
+included either. You need these two files:
 
-The smoke-test checkpoint is stored with Git LFS. Install Git LFS before
-cloning, then run `git lfs pull` if the checkpoint was not downloaded
-automatically.
+| File | Columns |
+|---|---|
+| `experiment2_dataset/Experiment2_metadata_112010.csv` | `Image Index`, `Finding Labels` (separated by `|`), `Patient ID` |
+| `01_Splits/Experiment2_image_level_split.csv` | `Image Index`, `Split` (`train`, `validation` or `test`) |
+
+`scripts/verify_training_setup.py` expects exactly the split sizes of this
+experiment: 88,892 / 11,704 / 11,414 images.
 
 ## Setup
 
@@ -46,9 +50,17 @@ python scripts/train.py
 python scripts/evaluate.py
 ```
 
+`train.py` saves the best model as `checkpoints/best_model.pt` and its decision
+thresholds as `results/thresholds.json`. Evaluation and the API use both. Until
+they exist, the API falls back to the smoke-test model and says so in every
+answer.
+
 Start the API with `uvicorn backend.main:app --host 0.0.0.0 --port 8000`.
 Serve the frontend in `frontend/` using a static web server; configure its API
 URL for the host where the backend is running.
+
+Run `pip install pytest httpx` and `pytest` to try the whole workflow on made-up
+images. It needs none of the files above.
 
 See [EXECUTION_GUIDE.md](EXECUTION_GUIDE.md) for the full workflow and
 [EXPLANATION_README.md](EXPLANATION_README.md) for methodology details.

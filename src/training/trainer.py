@@ -107,7 +107,8 @@ class Trainer:
             except Exception:
                 aurocs.append(0.5)
                 
-        macro_auroc = np.mean(aurocs)
+        # A plain float: torch.load refuses checkpoints that contain NumPy values
+        macro_auroc = float(np.mean(aurocs))
         
         return avg_loss, macro_auroc, aurocs, all_probs, all_targets
         

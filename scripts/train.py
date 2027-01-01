@@ -163,8 +163,11 @@ def main():
         
         torch.save(ckpt_payload, checkpoint_dir / 'EXP2_RESNET50_001_last.pt')
         if is_best:
-            torch.save(ckpt_payload, checkpoint_dir / 'EXP2_RESNET50_001_best.pt')
-            print(f"  --> Saved new BEST checkpoint to checkpoints/EXP2_RESNET50_001_best.pt", flush=True)
+            torch.save(ckpt_payload, checkpoint_dir / 'best_model.pt')
+            thresholds, _ = optimize_thresholds(val_targets, val_probs, FIXED_CLASSES)
+            with open(root_dir / 'results' / 'thresholds.json', 'w') as f:
+                json.dump(thresholds, f, indent=2)
+            print(f"  --> Saved new BEST checkpoint to checkpoints/best_model.pt and its thresholds to results/thresholds.json", flush=True)
             
         history.append({
             "epoch": epoch,
@@ -189,7 +192,7 @@ def main():
     print(f"Total Epochs Completed : {epochs}", flush=True)
     print(f"Best Epoch             : Epoch {best_epoch}", flush=True)
     print(f"Best Val Macro AUROC   : {best_val_auroc:.4f}", flush=True)
-    print(f"Best Checkpoint Path   : checkpoints/EXP2_RESNET50_001_best.pt", flush=True)
+    print(f"Best Checkpoint Path   : checkpoints/best_model.pt", flush=True)
     print("==========================================================", flush=True)
 
 if __name__ == '__main__':
