@@ -112,13 +112,13 @@ pip install fastapi uvicorn pydantic pillow opencv-python pyyaml pandas numpy sc
 ├── results/                         # Evaluation artifacts & thresholds
 │   ├── class_weights.json           # Train-only positive class weights
 │   ├── thresholds.json              # Optimal F1 thresholds per class
-│   └── metrics_summary.json         # Test set performance metrics
+│   └── metrics/                     # Test set performance metrics
 ├── scripts/                         # Pipeline execution scripts
 │   ├── build_manifest_and_weights.py # Pre-compute split manifests & class weights
 │   ├── verify_training_setup.py     # Pre-flight check before training
 │   ├── smoke_test.py                # Pipeline end-to-end sanity test
 │   ├── train.py                     # Full model training loop
-│   ├── evaluate.py                  # Evaluation & threshold optimization
+│   ├── evaluate.py                  # Evaluation on the test set
 │   ├── test_inference.py            # Standalone image inference test
 │   └── test_api_client.py           # Backend API integration client
 ├── src/                             # Core Python source package
@@ -190,21 +190,22 @@ python scripts/train.py
 * **Optimizer**: AdamW ($\beta_1=0.9, \beta_2=0.999$, weight decay $1\times 10^{-4}$).
 * **Learning Rate**: $1\times 10^{-4}$ with `ReduceLROnPlateau` scheduler.
 * **Checkpoint Saved**: `checkpoints/best_model.pt` (triggered on best mean Validation AUC-ROC).
+* **Thresholds Saved**: `results/thresholds.json` — per-class decision thresholds maximizing the F1 score on the validation set.
 
 ---
 
 ## 7. Phase 4: Model Evaluation & Threshold Calibration
 
 ### Execute Model Evaluation
-Evaluate the trained model on Validation and Test sets to calculate per-class optimal decision thresholds $\tau_c^*$ and global performance metrics:
+Evaluate the trained model on the Test set, using the thresholds $\tau_c^*$ that training saved:
 ```bash
 python scripts/evaluate.py
 ```
 
 ### Outputs Generated:
-1. `results/thresholds.json` — Per-class optimal decision thresholds maximizing validation F1 score.
-2. `results/metrics_summary.json` — Per-class and macro-averaged Test AUC-ROC, F1, Precision, and Recall.
-3. Confusion matrices and ROC curves saved under `results/plots/`.
+1. `results/metrics/test_metrics.json` — Averaged Test AUC-ROC, AUPRC, F1, Precision, and Recall.
+2. `results/metrics/test_metrics.csv` — The same per class, with the confusion matrix counts.
+3. `results/error_analysis/` — Every prediction with its error type, and Grad-CAM images of the worst errors.
 
 ---
 

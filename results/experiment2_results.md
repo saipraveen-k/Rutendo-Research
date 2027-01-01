@@ -74,11 +74,13 @@ The smoke test initialized all 88,892 training records, selected a 100-image sub
 
 ## Generated Artifacts
 
-- Raw verification log: [experiment2_verification.log](./experiment2_verification.log)
-- Raw smoke-test log: [experiment2_smoke_test.log](./experiment2_smoke_test.log)
-- Smoke checkpoint: [smoke_checkpoint.pt](../checkpoints/smoke_checkpoint.pt)
-- Grad-CAM heatmap: [smoke_heatmap.png](./explanations/smoke_heatmap.png)
-- Grad-CAM overlay: [smoke_overlay.png](./explanations/smoke_overlay.png)
+These files were created on the computer that ran the test and are not in this repository.
+
+- Raw verification log: `results/experiment2_verification.log`
+- Raw smoke-test log: `results/experiment2_smoke_test.log`
+- Smoke checkpoint: `checkpoints/smoke_checkpoint.pt`
+- Grad-CAM heatmap: `results/explanations/smoke_heatmap.png`
+- Grad-CAM overlay: `results/explanations/smoke_overlay.png`
 
 ## Reproducibility Configuration
 
